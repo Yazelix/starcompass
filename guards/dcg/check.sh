@@ -4,7 +4,7 @@
 # expected decision.
 set -euo pipefail
 
-pack=$(cd "$(dirname "$0")" && pwd)/starcompass-waits.yaml
+pack=${PACK:-$(cd "$(dirname "$0")" && pwd)/starcompass-waits.yaml}
 config=$(mktemp)
 trap 'rm -f "$config"' EXIT
 printf '[packs]\ncustom_paths = ["%s"]\n' "$pack" >"$config"
@@ -22,7 +22,7 @@ expect() {
     got="block by another rule"
   fi
   if [ "$got" != "$want" ]; then
-    echo "expected $want, got $got: $command"
+    echo "expected $want, got $got: ${command:0:160}"
     failed=1
   fi
 }
@@ -61,6 +61,22 @@ loop="until ! pgrep -f 'nova build'; do sleep 5; done"
 expect allow "br comments add ap-x \"$loop\" && br sync --flush-only"
 expect allow "dcg explain \"$loop\" 2>&1 | grep -E 'Decision'"
 expect allow "git commit -m \"$loop\" && git log -1"
+
+# Multi-line loops.
+nl=$'\n'
+expect block "while true${nl}do${nl}  pgrep -f worker || break${nl}  sleep 1${nl}done"
+expect block "until ! pgrep -f worker${nl}do${nl}  sleep 1${nl}done"
+
+# Long commands (v1.1.0): a Python heredoc full of `while` must get a decision. v1.0.0 hit dcg's
+# 100000-step backtracking limit here and asked instead of deciding.
+long="python3 - <<'EOF'${nl}i = 0${nl}"
+for k in $(seq 400); do
+  long+="    while i < $k:${nl}        i += 1${nl}"
+done
+long+="EOF"
+expect allow "$long"
+expect block "$long${nl}until ! pgrep -f 'nova build'; do sleep 5; done"
+expect allow "$long${nl}timeout 60 bash -c 'while pgrep -Af worker >/dev/null; do sleep 1; done'"
 
 if [ "$failed" = 0 ]; then
   echo "dcg pack: all cases pass"
