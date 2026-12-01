@@ -41,7 +41,7 @@ Run the checks first; the review starts from a candidate that passes them. Snaps
 
 > take a fresh eyes and simplification pass over this diff
 >
-> The diff is `git diff <base>` plus untracked files. Use the `fresh-eyes` skill, and look for simplifications too. Read the bead with `br show --no-db <id>` for the intended outcome. Say whether each item in this new-surface report should go or stay, and why: <report, or "none">. Do not edit files or run builds. Report each finding with its file and line, what is wrong, the fix you suggest, and whether the fix is text-only (comments, docs, wording).
+> The diff is `git diff <base>` plus untracked files. Use the `fresh-eyes` skill, and look for simplifications too. Read the bead with `br show --no-db <id>` for the intended outcome. Say whether each item in this new-surface report should go or stay, and why: <report, or "none">. Do not edit files or run builds. Report each finding with its file and line, what is wrong, the suggested fix, whether the fix is text-only (comments, docs, wording), and a confidence 0-100, given before the reviewer sees other seats' findings.
 
 **Codex.** Run it unattended and read-only, with stdin closed and a timeout:
 
@@ -61,9 +61,9 @@ The author answers every finding: fix it, or rebut it with a reason. Nits never 
 
 For each reviewer whose findings led to a fix that is not text-only, or to any rebuttal, start a fresh instance of the same model, read-only as above, with this request:
 
-> re-check the fixes for your earlier review
+> re-check the fixes for the reviewer's earlier review
 >
-> Read the bead with `br show --no-db <id>`. Your findings and the author's answer to each: <findings and answers>. The fixes are `git diff <before> <after>`. Do not edit files or run builds. Report whether each fix resolves its finding, whether any fix adds a defect, whether each rebuttal holds, and whether any fix changes behaviour beyond its finding or crosses a trust boundary (security, data loss, permissions).
+> Read the bead with `br show --no-db <id>`. The reviewer's findings and the author's answer to each: <findings and answers>. The fixes are `git diff <before> <after>`. Do not edit files or run builds. Report whether each fix resolves its finding, whether any fix adds a defect, whether each rebuttal holds, and whether any fix changes behaviour beyond its finding or crosses a trust boundary (security, data loss, permissions). The reviewer changes or withdraws a finding only when the rebuttal cites a file:line, a test result or tool output; a peer's assertion alone is not evidence.
 
 A failed fix or rebuttal goes back to the author and then to another re-check of the new fix diff. A fix flagged as going beyond its finding or crossing a trust boundary reruns the full review on the current candidate; the author may also call one.
 
