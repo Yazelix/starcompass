@@ -68,6 +68,29 @@ Judge and fix bead size by the Bead Size rule in the `create-beads` skill (`../c
 8. Re-read the changed beads with `<beads> show` or equivalent and verify the graph still makes sense.
 9. Summarize what changed and what remains intentionally unchanged.
 
+## Whole-Backlog Mode
+
+Use when the open backlog is too big to review in one pass, or when beads are created faster than they are closed. The goal is a backlog where every open bead is real, unique, correctly bucketed and not already done.
+
+1. Export every open and in-progress bead with full records, plus two indexes: all open beads (id, status, priority, bucket, type, title) and closed or deferred beads (id, status, title). Read-only.
+2. Group by topic. Put each bead in one group by its first matching topic label. Split any group over about 150 beads in two, sorted by title. Topic groups keep duplicates side by side.
+3. Review one group at a time, smallest first, each in a fresh session. For every bead, write exactly one line: id, action, target, evidence, confidence. Actions:
+   - close-done: the code already does it (cite commit or file:line). Close a bug only with proof the fix is in the code.
+   - close-obsolete: about code, tools or plans that no longer exist.
+   - merge: duplicate, name the surviving bead.
+   - close-absorbed: an open epic or larger bead covers it fully.
+   - drop-idea: an old idea nobody picked. The owner decides.
+   - rebucket: wrong or missing bucket.
+   - keep.
+   No close without concrete evidence. Beads already tagged for the next release only get close-done or merge. Close an epic only when every child is closed.
+4. Cross-check each group with a second, fresh reviewer that did not write the lines (agree, disagree, unsure).
+5. Apply only the lines both agree on, through the Beads CLI, each with a comment citing the evidence. Closing is reversible.
+6. Send the owner the group's drop-idea lines, and anything touching release beads, as one numbered list they can answer like "1-40 ok, except 12".
+7. Record per group: closed, merged, rebucketed, kept, sent to owner.
+8. Tag every bead that stays open with its group as one subject label (for Eon: subject:agents, rune, venus-ui, orbit, runtime-cli, testing-bench, platform-tooling, site-docs-research, other). New beads get a subject when filed.
+
+Keep new ideas out of the bead graph by default. Hold them in one ideas list and create beads only when an idea is picked for work.
+
 ## Quality Bar
 
 A good bead plan makes implementation easier without deciding implementation prematurely. It should clarify user value, sequencing, dependencies, verification, and risk.
